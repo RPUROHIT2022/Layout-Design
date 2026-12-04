@@ -1,0 +1,378 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Lean Layout Studio</title>
+<style>
+:root{--ac:#4F46E5;--acl:#EEF2FF;--bd:#E2E8F0;--tx:#0F172A;--mu:#64748B;--bg:#F1F5F9}
+*{box-sizing:border-box}
+html,body{height:100%}html{padding-top:env(safe-area-inset-top,0px)}body{display:flex;flex-direction:column}
+body{margin:0;font-family:system-ui,"Segoe UI",Roboto,Arial,sans-serif;color:var(--tx);background:var(--bg);font-size:14px}
+header{display:flex;flex-wrap:wrap;align-items:center;gap:10px;padding:10px 16px;background:#fff;border-bottom:1px solid var(--bd)}
+.logo{font-weight:700;font-size:17px;display:flex;align-items:center;gap:8px;margin-right:8px}
+.logo b{width:28px;height:28px;border-radius:8px;background:var(--ac);color:#fff;display:grid;place-items:center;font-size:14px}
+header label{font-size:12px;color:var(--mu)}
+input,select{font:inherit;padding:6px 8px;border:1px solid var(--bd);border-radius:8px;background:#fff;color:var(--tx)}
+input[type=number]{width:70px}
+.sp{flex:1}
+button{font:inherit;border:1px solid var(--bd);background:#fff;color:var(--tx);border-radius:8px;padding:6px 12px;cursor:pointer}
+button:hover{border-color:#94A3B8;background:#F8FAFC}
+button.pri{background:var(--ac);border-color:var(--ac);color:#fff}
+button.pri:hover{background:#4338CA}
+.app{display:grid;grid-template-columns:250px minmax(0,1fr) 290px;flex:1;min-height:0}
+aside{background:#fff;border-right:1px solid var(--bd);overflow-y:auto;padding:14px}
+aside.right{border-right:none;border-left:1px solid var(--bd)}
+h3{font-size:11px;letter-spacing:.06em;text-transform:uppercase;color:var(--mu);margin:16px 0 8px}
+h3:first-child{margin-top:0}
+.tools{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+.tool{display:flex;align-items:center;gap:6px;padding:8px;font-size:13px}
+.tool.on,.zone.on{background:var(--acl);border-color:var(--ac);color:#3730A3}
+.tool kbd,.zone kbd{margin-left:auto;font:11px system-ui;color:var(--mu);border:1px solid var(--bd);border-radius:4px;padding:0 4px}
+.zone{display:flex;align-items:center;gap:8px;padding:6px 8px;border:1px solid transparent;border-radius:8px;cursor:pointer;margin-bottom:2px}
+.zone:hover{background:#F8FAFC}
+.sw{width:22px;height:22px;border-radius:6px;position:relative;overflow:hidden;flex:none;border:1px solid rgba(0,0,0,.1)}
+.sw input{position:absolute;inset:-4px;opacity:0;cursor:pointer;width:40px;height:40px}
+.zone span.nm{flex:1;font-size:13px}
+.tpl{display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px}
+.tpl button{padding:8px 4px;font-size:12px}
+.row{display:flex;align-items:center;gap:8px;margin:6px 0}
+#stage{position:relative;overflow:auto;padding:12px}
+#cv{display:block;background:#fff;border-radius:12px;box-shadow:0 1px 3px rgba(15,23,42,.08),0 8px 24px rgba(15,23,42,.06);touch-action:none}
+.zoom{position:sticky;top:0;left:0;z-index:2;display:inline-flex;gap:4px;background:#fff;border:1px solid var(--bd);border-radius:10px;padding:4px;margin-bottom:8px}
+.zoom button{padding:4px 10px}
+#info{font-size:12px;color:var(--mu);margin-left:8px;align-self:center}
+.card{border:1px solid var(--bd);border-radius:12px;padding:12px;margin-bottom:10px}
+.big{font-size:22px;font-weight:700}
+.mu{color:var(--mu);font-size:12px}
+.bar{height:6px;border-radius:3px;background:#F1F5F9;overflow:hidden;margin-top:3px}
+.bar i{display:block;height:100%}
+.ar{display:flex;align-items:center;gap:8px;margin-bottom:8px;font-size:13px}
+.ar .dot{width:10px;height:10px;border-radius:3px;flex:none}
+.fl{display:flex;align-items:center;gap:8px;padding:6px 0;border-bottom:1px solid #F1F5F9;font-size:13px}
+.fl .n{width:20px;height:20px;border-radius:50%;background:#EA580C;color:#fff;font-size:11px;font-weight:700;display:grid;place-items:center;flex:none}
+.fl .x{margin-left:auto;border:none;padding:2px 6px;color:var(--mu)}
+.warn{background:#FFF7ED;border:1px solid #FED7AA;color:#9A3412;border-radius:8px;padding:8px;font-size:12px;margin-top:8px}
+.ok{background:#F0FDF4;border:1px solid #BBF7D0;color:#166534;border-radius:8px;padding:8px;font-size:12px;margin-top:8px}
+.tip{font-size:12px;color:var(--mu);line-height:1.5}
+@media(max-width:900px){header{flex-wrap:nowrap;overflow-x:auto;padding:8px 10px;gap:6px}header>*{flex:none}header .sp{display:none}.app{display:block;position:relative;overflow:hidden}#stage{height:100%}aside{display:none;position:absolute;inset:auto 0 0 0;max-height:65%;z-index:10;border:none;border-top:1px solid var(--bd);border-radius:16px 16px 0 0;box-shadow:0 -8px 30px rgba(15,23,42,.18)}aside.open{display:block}.tabs{display:flex;background:#fff;border-top:1px solid var(--bd);padding-bottom:env(safe-area-inset-bottom,0px)}.tabs button{flex:1;border:none;border-radius:0;padding:13px;font-weight:600}.tool{padding:11px 8px}}
+@media print{header,aside,.zoom,.tabs,#hint{display:none!important}body{display:block;height:auto}#ps{display:block!important;padding:0 0 8px}.app{display:block;height:auto}#stage{overflow:visible;padding:0}#cv{box-shadow:none}}
+.tabs{display:none}#ps{display:none}
+.ov{position:fixed;inset:0;background:rgba(15,23,42,.45);display:grid;place-items:center;z-index:50;padding:16px}
+.md{background:#fff;border-radius:14px;padding:18px;max-width:460px;width:100%;box-shadow:0 20px 50px rgba(15,23,42,.3);max-height:85vh;overflow:auto;outline:none}
+.md h4{margin:0 0 8px;font-size:16px}.md p{margin:0 0 6px;line-height:1.5}.md input{width:100%}
+.mb{display:flex;gap:8px;justify-content:flex-end;margin-top:14px}.hl{padding-left:18px;line-height:1.7;margin:0 0 8px}
+.ed{border:none;background:none;padding:2px 6px;color:var(--mu)}#chk .ok,#chk .warn{margin:0 0 6px}
+button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid var(--ac);outline-offset:1px}
+</style>
+</head>
+<body>
+<header>
+  <div class="logo"><b>LL</b>Lean Layout Studio</div>
+  <input id="nm" value="My warehouse" style="width:170px" title="Layout name">
+  <div class="sp"></div>
+  <button onclick="undo()" title="Ctrl+Z">↶ Undo</button>
+  <button onclick="redo()" title="Ctrl+Y">↷ Redo</button>
+  <button onclick="newLayout()">New</button>
+  <button onclick="$('fi').click()">Open</button>
+  <button onclick="saveFile()">Save file</button>
+  <button class="pri" onclick="exportPNG()">Save image</button>
+  <button onclick="window.print()">Print / PDF</button>
+  <button onclick="help()">? Help</button>
+  <input type="file" id="fi" accept=".json" style="display:none">
+</header>
+<div id="ps"></div>
+
+<div class="app">
+<aside class="left">
+  <h3>Building size</h3>
+  <div class="row"><label class="mu" style="width:60px">Length</label><input type="number" id="L" value="200" min="10"></div>
+  <div class="row"><label class="mu" style="width:60px">Width</label><input type="number" id="W" value="120" min="10"></div>
+  <div class="row"><label class="mu" style="width:60px">Unit</label><select id="u"><option value="ft">Feet</option><option value="m">Metres</option></select></div>
+  <div class="row"><label class="mu" style="width:60px">Grid</label><select id="cs"></select></div>
+  <h3>Tools</h3>
+  <div class="tools" id="tools"></div>
+  <div class="row"><label class="mu">Brush size</label>
+    <select id="bs"><option value="1">1 square</option><option value="2">2 squares</option><option value="3">3 squares</option><option value="5">5 squares</option></select></div>
+  <h3>Zones <span style="text-transform:none;letter-spacing:0">(tap ✎ to rename)</span></h3>
+  <div id="zones"></div>
+  <h3>Quick start (lean templates)</h3>
+  <div class="tpl">
+    <button onclick="template('U')">U-flow</button>
+    <button onclick="template('I')">I-flow</button>
+    <button onclick="template('L')">L-flow</button>
+  </div>
+  <p class="tip" style="margin-top:8px">Templates fill the current building size with racks, aisles, zones and flow arrows. Then edit anything you like.</p>
+</aside>
+
+<main id="stage">
+  <div class="zoom"><button onclick="zoomBy(1/1.25)">−</button><button onclick="zoom=1;draw()">Fit</button><button onclick="zoomBy(1.25)">+</button><span id="info">Hover over the grid</span></div>
+  <div id="hint" class="tip" style="margin:0 0 8px 4px"></div>
+  <canvas id="cv"></canvas>
+</main>
+
+<aside class="right">
+  <div class="card"><div class="mu">Building area</div><div class="big" id="kA"></div><div class="mu" id="kG"></div></div>
+  <div class="card"><div class="mu">Space used by zones</div><div class="big" id="kU"></div><div class="bar"><i id="kUb" style="background:var(--ac)"></i></div></div>
+  <h3>Lean check</h3><div id="chk"></div>
+  <h3>Material flow</h3>
+  <div id="flows"></div>
+  <div id="fsum"></div>
+  <h3>Zone areas</h3>
+  <div id="areas"></div>
+  
+</aside>
+</div>
+<nav class="tabs"><button onclick="panel('left')">Tools</button><button onclick="panel()">Canvas</button><button onclick="panel('right')">Stats</button></nav>
+<script>
+const $=id=>document.getElementById(id);
+const Z=[null,
+ {n:'Receiving',c:'#14B8A6'},{n:'Inspection / QC',c:'#5EEAD4'},{n:'Storage racks',c:'#3B82F6'},
+ {n:'Fast pick (A items)',c:'#6366F1'},{n:'Bulk / floor storage',c:'#93C5FD'},{n:'Packing',c:'#EC4899'},
+ {n:'Shipping',c:'#F97316'},{n:'Staging',c:'#FBBF24'},{n:'Aisle',c:'#E2E8F0'},
+ {n:'Dock door',c:'#92400E'},{n:'Office',c:'#A78BFA'},{n:'Charging / maintenance',c:'#84CC16'},
+ {n:'Returns',c:'#FB7185'},{n:'Wall / column',c:'#334155'}];
+const TOOLS=[['paint','✎ Brush','B'],['rect','▭ Rectangle','R'],['fill','◧ Fill area','F'],['erase','⌫ Eraser','E'],['flow','➜ Flow arrow','A'],['measure','↔ Measure','M'],['hand','✋ Move view','H']];
+let S, cur=3, tool='paint', zoom=1, cp=10, act=null, pend=null, meas=[], hover=null, mouseFt=null, hist=[], fut=[];
+const M=34, cv=$('cv'), ctx=cv.getContext('2d');
+
+const zn=i=>S.names[i]||Z[i].n, zc=i=>S.colors[i]||Z[i].c;
+function lum(h){const n=parseInt(h.slice(1),16);return(0.299*(n>>16)+0.587*(n>>8&255)+0.114*(n&255))/255}
+const AU=()=>S.u==='m'?'sq m':'sq ft';
+const fmt=f=>{if(S&&S.u==='m')return +Math.abs(f).toFixed(1)+' m';const t=Math.round(Math.abs(f)*12),a=Math.floor(t/12),i=t%12;return a+"'"+(i?' '+i+'"':'')};
+const N=()=>S.cols*S.rows;
+
+function blank(L,W,cs,name){const cols=Math.max(1,Math.round(L/cs)),rows=Math.max(1,Math.round(W/cs));
+ return{name:name||'My warehouse',u:(S&&S.u)||'ft',L,W,cs,cols,rows,g:new Array(cols*rows).fill(0),flows:[],names:{},colors:{}}}
+
+function push(){hist.push(JSON.stringify(S));if(hist.length>100)hist.shift();fut=[]}
+function undo(){if(!hist.length)return;fut.push(JSON.stringify(S));S=JSON.parse(hist.pop());sync();buildZones();draw();store()}
+function redo(){if(!fut.length)return;hist.push(JSON.stringify(S));S=JSON.parse(fut.pop());sync();buildZones();draw();store()}
+function store(){try{localStorage.setItem('leanLayoutV2',JSON.stringify(S))}catch(_){}}
+function sync(){fillCs();$('u').value=S.u;$('L').value=S.L;$('W').value=S.W;$('cs').value=String(S.cs);$('nm').value=S.name}
+
+/* ---------- UI ---------- */
+function buildTools(){$('tools').innerHTML='';TOOLS.forEach(([k,l,key])=>{const b=document.createElement('button');b.className='tool'+(tool===k?' on':'');b.innerHTML=l+'<kbd>'+key+'</kbd>';b.onclick=()=>setTool(k);$('tools').appendChild(b)})}
+function setTool(t){tool=t;pend=null;if(t!=='measure')meas=[];cv.style.cursor=t==='hand'?'grab':'';$('hint').textContent=HINT[t];buildTools();closeP();draw()}
+function buildZones(){const el=$('zones');el.innerHTML='';
+ for(let i=1;i<Z.length;i++){const d=document.createElement('div');d.className='zone'+(cur===i?' on':'');
+  d.innerHTML=`<div class="sw" style="background:${zc(i)}"><input type="color" value="${zc(i)}" title="Change color"></div><span class="nm">${esc(zn(i))}</span><button class="ed" title="Rename">✎</button>${i<10?'<kbd>'+i+'</kbd>':''}`;
+  d.onclick=e=>{if(e.target.tagName==='INPUT'||e.target.tagName==='BUTTON')return;cur=i;if(tool==='erase'||tool==='flow'||tool==='measure'||tool==='hand')setTool('paint');buildZones();closeP()};
+  d.querySelector('.ed').onclick=()=>modal('Rename zone','<input value="'+esc(zn(i)).replace(/"/g,'&quot;')+'">',[['Cancel'],['Save','pri',v=>{if(v&&v.trim()){push();S.names[i]=v.trim();buildZones();draw();store()}}]]);
+  d.querySelector('input').oninput=e=>{S.colors[i]=e.target.value;d.querySelector('.sw').style.background=e.target.value;draw()};
+  d.querySelector('input').onchange=()=>store();
+  el.appendChild(d)}}
+const esc=s=>String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;');
+
+/* ---------- Drawing ---------- */
+function layout(){const st=$('stage');const aw=st.clientWidth-M-40,ah=st.clientHeight-M-70;
+ const base=Math.max(3,Math.min(aw/S.cols,ah/S.rows));cp=Math.max(3,Math.floor(base*zoom));
+ const w=M+S.cols*cp+10,h=M+S.rows*cp+10,dpr=window.devicePixelRatio||1;
+ cv.style.width=w+'px';cv.style.height=h+'px';cv.width=Math.round(w*dpr);cv.height=Math.round(h*dpr);ctx.setTransform(dpr,0,0,dpr,0,0)}
+const px=ft=>M+ft/S.cs*cp;
+
+function draw(clean){layout();const{cols,rows,g,cs}=S;
+ ctx.fillStyle='#fff';ctx.fillRect(0,0,cv.width,cv.height);
+ ctx.fillStyle='#F8FAFC';ctx.fillRect(M,M,cols*cp,rows*cp);
+ for(let r=0;r<rows;r++)for(let c=0;c<cols;c++){const t=g[r*cols+c];if(t){ctx.fillStyle=zc(t);ctx.fillRect(M+c*cp,M+r*cp,cp+0.5,cp+0.5)}}
+ if(cp>=5){ctx.lineWidth=1;for(let c=1;c<cols;c++){ctx.strokeStyle=c%10?'rgba(15,23,42,.07)':'rgba(15,23,42,.18)';ctx.beginPath();ctx.moveTo(M+c*cp+.5,M);ctx.lineTo(M+c*cp+.5,M+rows*cp);ctx.stroke()}
+  for(let r=1;r<rows;r++){ctx.strokeStyle=r%10?'rgba(15,23,42,.07)':'rgba(15,23,42,.18)';ctx.beginPath();ctx.moveTo(M,M+r*cp+.5);ctx.lineTo(M+cols*cp,M+r*cp+.5);ctx.stroke()}}
+ ctx.strokeStyle='#0F172A';ctx.lineWidth=2.5;ctx.strokeRect(M,M,cols*cp,rows*cp);
+ /* rulers */
+ ctx.fillStyle='#64748B';ctx.font='11px system-ui';const steps=[1,2,5,10,20,50,100,200];let st=steps.find(s=>s*cp>=44)||200;
+ ctx.textAlign='center';ctx.textBaseline='bottom';for(let c=0;c<=cols;c+=st)ctx.fillText(fmt(c*cs),M+c*cp,M-6);
+ ctx.textAlign='right';ctx.textBaseline='middle';for(let r=0;r<=rows;r+=st)ctx.fillText(fmt(r*cs),M-5,M+r*cp);
+ /* labels */
+ regions().forEach(R=>{const w=(R.c1-R.c0+1)*cp,h=(R.r1-R.r0+1)*cp,x=M+R.c0*cp+w/2,y=M+R.r0*cp+h/2,col=zc(R.t);
+  const area=Math.round(R.n*cs*cs).toLocaleString()+' '+AU();let fs=Math.min(14,Math.max(9,h*0.3));
+  ctx.textAlign='center';ctx.textBaseline='middle';
+  for(;fs>=9;fs--){ctx.font=`600 ${fs}px system-ui`;if(ctx.measureText(zn(R.t)).width<w-6&&h>=fs+4)break}
+  if(fs<9)return;ctx.fillStyle=lum(col)>0.6?'#0F172A':'#fff';
+  const two=h>=fs*2.6&&ctx.measureText(area).width*0.85<w-6;
+  ctx.fillText(zn(R.t),x,two?y-fs*0.55:y);
+  if(two){ctx.font=`${Math.max(9,fs-2)}px system-ui`;ctx.globalAlpha=.85;ctx.fillText(area,x,y+fs*0.65);ctx.globalAlpha=1}});
+ /* flows */
+ const lw=Math.max(2.5,Math.min(6,cp*0.3));
+ S.flows.forEach((f,i)=>arrow(px(f.x1),px(f.y1),px(f.x2),px(f.y2),lw,'#EA580C',i+1));
+ if(!clean){
+  if(pend&&mouseFt){ctx.setLineDash([6,5]);arrow(px(pend.x),px(pend.y),px(mouseFt.x),px(mouseFt.y),lw,'#EA580C',S.flows.length+1);ctx.setLineDash([])}
+  if(act&&act.t==='rect'){const c0=Math.min(act.a.c,act.b.c),c1=Math.max(act.a.c,act.b.c),r0=Math.min(act.a.r,act.b.r),r1=Math.max(act.a.r,act.b.r);
+   ctx.fillStyle=(act.v?zc(act.v):'#ffffff')+'AA';ctx.fillRect(M+c0*cp,M+r0*cp,(c1-c0+1)*cp,(r1-r0+1)*cp);
+   ctx.setLineDash([5,4]);ctx.strokeStyle='#0F172A';ctx.lineWidth=1.5;ctx.strokeRect(M+c0*cp,M+r0*cp,(c1-c0+1)*cp,(r1-r0+1)*cp);ctx.setLineDash([]);
+   pill(`${fmt((c1-c0+1)*cs)} × ${fmt((r1-r0+1)*cs)}`,M+(c0+c1+1)*cp/2,M+r0*cp-14)}
+  if(hover&&(tool==='paint'||tool==='erase')){const b=+$('bs').value,o=Math.floor((b-1)/2);ctx.strokeStyle='#0F172A';ctx.lineWidth=1.5;ctx.strokeRect(M+(hover.c-o)*cp,M+(hover.r-o)*cp,b*cp,b*cp)}
+  const mp=meas.length===2?meas:meas.length===1&&mouseFt?[meas[0],snapI(mouseFt)]:null;
+  if(mp){const[a,b]=mp,dx=b.x-a.x,dy=b.y-a.y;ctx.strokeStyle='#0F172A';ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(px(a.x),px(a.y));ctx.lineTo(px(b.x),px(b.y));ctx.stroke();
+   [a,b].forEach(p=>{ctx.fillStyle='#0F172A';ctx.beginPath();ctx.arc(px(p.x),px(p.y),4,0,7);ctx.fill()});
+   pill(`${fmt(Math.hypot(dx,dy))} straight · ${fmt(Math.abs(dx)+Math.abs(dy))} walking`,(px(a.x)+px(b.x))/2,(px(a.y)+px(b.y))/2-16)}}
+ stats()}
+
+function arrow(x1,y1,x2,y2,lw,col,num){const a=Math.atan2(y2-y1,x2-x1),hl=lw*3.2,ex=x2-Math.cos(a)*hl*0.8,ey=y2-Math.sin(a)*hl*0.8;
+ ctx.lineCap='round';ctx.strokeStyle='#fff';ctx.lineWidth=lw+4;ctx.beginPath();ctx.moveTo(x1,y1);ctx.lineTo(ex,ey);ctx.stroke();
+ ctx.strokeStyle=col;ctx.lineWidth=lw;ctx.beginPath();ctx.moveTo(x1,y1);ctx.lineTo(ex,ey);ctx.stroke();
+ ctx.fillStyle=col;ctx.strokeStyle='#fff';ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(x2,y2);ctx.lineTo(x2-Math.cos(a-0.45)*hl,y2-Math.sin(a-0.45)*hl);ctx.lineTo(x2-Math.cos(a+0.45)*hl,y2-Math.sin(a+0.45)*hl);ctx.closePath();ctx.stroke();ctx.fill();
+ const mx=(x1+x2)/2,my=(y1+y2)/2;ctx.beginPath();ctx.arc(mx,my,10,0,7);ctx.fillStyle=col;ctx.fill();ctx.strokeStyle='#fff';ctx.stroke();
+ ctx.fillStyle='#fff';ctx.font='700 11px system-ui';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(num,mx,my+0.5)}
+function pill(t,x,y){ctx.font='600 12px system-ui';const w=ctx.measureText(t).width+16;ctx.fillStyle='#0F172A';ctx.beginPath();ctx.roundRect?ctx.roundRect(x-w/2,y-11,w,22,11):ctx.rect(x-w/2,y-11,w,22);ctx.fill();ctx.fillStyle='#fff';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(t,x,y+0.5)}
+
+function regions(){const{cols,rows,g}=S,seen=new Uint8Array(cols*rows),out=[];
+ for(let i=0;i<g.length;i++){const t=g[i];if(!t||seen[i]||t===9||t===14)continue;
+  let q=[i],n=0,r0=1e9,r1=-1,c0=1e9,c1=-1;seen[i]=1;
+  while(q.length){const j=q.pop(),r=(j/cols)|0,c=j%cols;n++;r0=Math.min(r0,r);r1=Math.max(r1,r);c0=Math.min(c0,c);c1=Math.max(c1,c);
+   [[r-1,c],[r+1,c],[r,c-1],[r,c+1]].forEach(([a,b])=>{if(a>=0&&b>=0&&a<rows&&b<cols){const k=a*cols+b;if(!seen[k]&&g[k]===t){seen[k]=1;q.push(k)}}})}
+  out.push({t,n,r0,r1,c0,c1})}return out}
+
+/* ---------- Stats ---------- */
+function zoneAt(x,y){const c=Math.min(S.cols-1,Math.floor(x/S.cs)),r=Math.min(S.rows-1,Math.floor(y/S.cs));return S.g[r*S.cols+c]}
+function cross(a,b){const o=(p,q,r)=>Math.sign((q.x-p.x)*(r.y-p.y)-(q.y-p.y)*(r.x-p.x));
+ const p1={x:a.x1,y:a.y1},p2={x:a.x2,y:a.y2},p3={x:b.x1,y:b.y1},p4={x:b.x2,y:b.y2};
+ const same=(p,q)=>Math.abs(p.x-q.x)<1e-6&&Math.abs(p.y-q.y)<1e-6;if(same(p1,p3)||same(p1,p4)||same(p2,p3)||same(p2,p4))return false;
+ return o(p1,p2,p3)*o(p1,p2,p4)<0&&o(p3,p4,p1)*o(p3,p4,p2)<0}
+function stats(){const{g,cs,L,W}=S,cnt=new Array(Z.length).fill(0);g.forEach(t=>cnt[t]++);
+ const A=S.cols*S.rows*cs*cs,used=(N()-cnt[0])*cs*cs;
+ $('kA').textContent=Math.round(L*W).toLocaleString()+' '+AU();
+ $('kG').textContent=`${S.cols} × ${S.rows} squares of ${cs} ${S.u}`;
+ $('kU').textContent=Math.round(used/A*100)+'%';$('kUb').style.width=Math.round(used/A*100)+'%';
+ const mx=Math.max(1,...cnt.slice(1));let h='';
+ for(let i=1;i<Z.length;i++)if(cnt[i])h+=`<div class="ar"><span class="dot" style="background:${zc(i)}"></span><div style="flex:1"><div style="display:flex"><span>${esc(zn(i))}</span><span class="mu" style="margin-left:auto">${Math.round(cnt[i]*cs*cs).toLocaleString()} ${AU()} · ${Math.round(cnt[i]*cs*cs/A*100)}%</span></div><div class="bar"><i style="width:${cnt[i]/mx*100}%;background:${zc(i)}"></i></div></div></div>`;
+ $('areas').innerHTML=h||'<p class="tip">Paint some zones to see their areas.</p>';
+ let fh='',tot=0;S.flows.forEach((f,i)=>{const d=Math.abs(f.x2-f.x1)+Math.abs(f.y2-f.y1);tot+=d;const a=zoneAt(f.x1,f.y1),b=zoneAt(f.x2,f.y2);
+  fh+=`<div class="fl"><span class="n">${i+1}</span><span>${a?esc(zn(a)):'Floor'} → ${b?esc(zn(b)):'Floor'}<br><span class="mu">${fmt(d)} walking</span></span><button class="x" onclick="delFlow(${i})" title="Delete">✕</button></div>`});
+ $('flows').innerHTML=fh||'<p class="tip">Choose the Flow arrow tool, then click a start point and an end point to map how material moves.</p>';
+ let x=0;for(let i=0;i<S.flows.length;i++)for(let j=i+1;j<S.flows.length;j++)if(cross(S.flows[i],S.flows[j]))x++;
+ $('fsum').innerHTML=S.flows.length?`<div class="card" style="margin-top:8px"><div class="mu">Total flow distance</div><div class="big">${fmt(tot)}</div></div>`+(x?`<div class="warn">${x} flow crossing${x>1?'s':''} found. Lean layouts avoid crossing paths. Try moving zones so material moves in one direction.</div>`:'<div class="ok">No crossing flows. Material moves in one direction.</div>'):'';$('chk').innerHTML=checks(cnt,A)}
+function delFlow(i){push();S.flows.splice(i,1);draw();store()}
+
+/* ---------- Editing ---------- */
+function cellAt(e,clamp){const r=cv.getBoundingClientRect();let c=Math.floor((e.clientX-r.left-M)/cp),w=Math.floor((e.clientY-r.top-M)/cp);
+ if(clamp){c=Math.max(0,Math.min(S.cols-1,c));w=Math.max(0,Math.min(S.rows-1,w))}else if(c<0||w<0||c>=S.cols||w>=S.rows)return null;return{c,r:w}}
+function ftAt(e){const r=cv.getBoundingClientRect();return{x:Math.max(0,Math.min(S.cols*S.cs,(e.clientX-r.left-M)/cp*S.cs)),y:Math.max(0,Math.min(S.rows*S.cs,(e.clientY-r.top-M)/cp*S.cs))}}
+const snapI=p=>({x:Math.round(p.x/S.cs)*S.cs,y:Math.round(p.y/S.cs)*S.cs});
+const snapC=p=>({x:(Math.min(S.cols-1,Math.floor(p.x/S.cs))+0.5)*S.cs,y:(Math.min(S.rows-1,Math.floor(p.y/S.cs))+0.5)*S.cs});
+function brush(cell,v){const b=+$('bs').value,o=Math.floor((b-1)/2);
+ for(let dr=0;dr<b;dr++)for(let dc=0;dc<b;dc++){const r=cell.r-o+dr,c=cell.c-o+dc;if(r>=0&&c>=0&&r<S.rows&&c<S.cols)S.g[r*S.cols+c]=v}}
+function flood(cell,v){const{cols,rows,g}=S,s=cell.r*cols+cell.c,from=g[s];if(from===v)return;const q=[s];g[s]=v;
+ while(q.length){const j=q.pop(),r=(j/cols)|0,c=j%cols;[[r-1,c],[r+1,c],[r,c-1],[r,c+1]].forEach(([a,b])=>{if(a>=0&&b>=0&&a<rows&&b<cols){const k=a*cols+b;if(g[k]===from){g[k]=v;q.push(k)}}})}}
+
+cv.addEventListener('contextmenu',e=>e.preventDefault());
+const ptr=new Map();let pan=null,pinch=null;
+cv.addEventListener('pointerdown',e=>{ptr.set(e.pointerId,[e.clientX,e.clientY]);
+ if(ptr.size===2){if(act&&act.t==='paint'&&hist.length){S=JSON.parse(hist.pop());sync()}act=null;const[a,b]=[...ptr.values()];pinch={d:Math.hypot(a[0]-b[0],a[1]-b[1])||1,z:zoom};draw();return}
+ if(tool==='hand'||e.button===1){const st=$('stage');pan={x:e.clientX,y:e.clientY,l:st.scrollLeft,t:st.scrollTop};cv.setPointerCapture(e.pointerId);return}
+ const cell=cellAt(e),p=ftAt(e);
+ const v=(tool==='erase'||e.button===2)?0:cur;
+ if(tool==='paint'||tool==='erase'){if(!cell)return;push();act={t:'paint',v};brush(cell,v)}
+ else if(tool==='rect'){if(!cell)return;act={t:'rect',a:cell,b:cell,v:e.button===2?0:cur}}
+ else if(tool==='fill'){if(!cell)return;push();flood(cell,v);store()}
+ else if(tool==='flow'){if(e.button===2){pend=null;draw();return}const q=snapC(p);if(!pend)pend=q;else{if(q.x!==pend.x||q.y!==pend.y){push();S.flows.push({x1:pend.x,y1:pend.y,x2:q.x,y2:q.y});store()}pend=null}}
+ else if(tool==='measure'){const q=snapI(p);meas=meas.length===1?[meas[0],q]:[q]}
+ cv.setPointerCapture(e.pointerId);draw()});
+cv.addEventListener('pointermove',e=>{if(ptr.has(e.pointerId))ptr.set(e.pointerId,[e.clientX,e.clientY]);
+ if(pinch&&ptr.size===2){const[a,b]=[...ptr.values()];zoom=Math.max(.3,Math.min(8,pinch.z*Math.hypot(a[0]-b[0],a[1]-b[1])/pinch.d));draw();return}
+ if(pan){const st=$('stage');st.scrollLeft=pan.l-(e.clientX-pan.x);st.scrollTop=pan.t-(e.clientY-pan.y);return}
+ hover=cellAt(e);mouseFt=ftAt(e);
+ if(hover){const t=S.g[hover.r*S.cols+hover.c];$('info').textContent=`X ${fmt(hover.c*S.cs)}–${fmt((hover.c+1)*S.cs)} · Y ${fmt(hover.r*S.cs)}–${fmt((hover.r+1)*S.cs)} · ${t?zn(t):'Empty'}`}else $('info').textContent='Outside building';
+ if(act&&act.t==='paint'){const c=cellAt(e);if(c)brush(c,act.v)}
+ if(act&&act.t==='rect')act.b=cellAt(e,true);
+ draw()});
+cv.addEventListener('pointerup',e=>{ptr.delete(e.pointerId);if(pinch){if(ptr.size<2)pinch=null;act=null;return}if(pan){pan=null;return}if(act&&act.t==='rect'){push();const c0=Math.min(act.a.c,act.b.c),c1=Math.max(act.a.c,act.b.c),r0=Math.min(act.a.r,act.b.r),r1=Math.max(act.a.r,act.b.r);
+  for(let r=r0;r<=r1;r++)for(let c=c0;c<=c1;c++)S.g[r*S.cols+c]=act.v}
+ if(act)store();act=null;draw()});
+cv.addEventListener('pointercancel',e=>{ptr.delete(e.pointerId);pinch=null;pan=null;act=null});
+cv.addEventListener('pointerleave',()=>{hover=null;if(!act)draw()});
+
+/* ---------- Building size ---------- */
+function regrid(L,W,cs){const o=S,n=blank(L,W,cs,o.name);n.names=o.names;n.colors=o.colors;n.u=o.u;
+ for(let r=0;r<n.rows;r++)for(let c=0;c<n.cols;c++){const oc=Math.floor((c+0.5)*cs/o.cs),orr=Math.floor((r+0.5)*cs/o.cs);if(oc<o.cols&&orr<o.rows)n.g[r*n.cols+c]=o.g[orr*o.cols+oc]}
+ const mx=n.cols*cs,my=n.rows*cs;n.flows=o.flows.filter(f=>f.x1<=mx&&f.x2<=mx&&f.y1<=my&&f.y2<=my);S=n}
+function sizeChange(){const L=parseFloat($('L').value),W=parseFloat($('W').value),cs=parseFloat($('cs').value);
+ if(!(L>=10&&W>=10)){sync();return}const cells=Math.round(L/cs)*Math.round(W/cs);
+ if(cells>160000){tell('Grid too fine','That grid is too fine for this building size. Choose a bigger grid square.');sync();return}
+ push();regrid(L,W,cs);pend=null;meas=[];draw();store()}
+['L','W','cs'].forEach(i=>$(i).addEventListener('change',sizeChange));
+$('nm').addEventListener('input',e=>{S.name=e.target.value;store()});
+
+/* ---------- Templates ---------- */
+function template(k,ok){if(!ok&&S.g.some(v=>v)){ask('Use the '+k+'-flow template?','This replaces your current layout. You can still undo it.','Replace',()=>template(k,1));return}
+ push();const{cols,rows,cs}=S;S.g.fill(0);S.flows=[];
+ const rk=Math.max(1,Math.round(8/cs)),ai=Math.max(1,Math.round(12/cs));
+ const box=(x,y,w,h)=>[Math.round(x*cols),Math.round((x+w)*cols),Math.round(y*rows),Math.round((y+h)*rows)];
+ const F=(t,x,y,w,h,st)=>{const[c0,c1,r0,r1]=box(x,y,w,h);for(let r=r0;r<r1;r++)for(let c=c0;c<c1;c++){let v=t;
+   if(st==='h'&&(r-r0)%(rk+ai)>=rk)v=9;if(st==='v'&&(c-c0)%(rk+ai)>=rk)v=9;S.g[r*cols+c]=v}};
+ const Rp=(t,from,x,y,w,h)=>{const[c0,c1,r0,r1]=box(x,y,w,h);for(let r=r0;r<r1;r++)for(let c=c0;c<c1;c++)if(S.g[r*cols+c]===from)S.g[r*cols+c]=t};
+ if(k==='U'){F(11,0,0,.14,.18);F(2,0,.18,.14,.6);F(3,.14,0,.72,.78,'h');Rp(4,3,.14,.5,.72,.28);F(12,.86,0,.14,.12);F(6,.86,.12,.14,.66);
+  F(9,0,.78,1,.05);F(1,0,.83,.33,.13);F(8,.33,.83,.34,.13);F(7,.67,.83,.33,.13);F(10,0,.96,.33,.04);F(10,.67,.96,.33,.04)}
+ if(k==='I'){F(10,0,0,.03,1);F(1,.03,0,.13,1);F(2,.16,0,.08,.8);F(11,.16,.8,.08,.2);F(3,.24,0,.48,1,'v');Rp(4,3,.56,0,.16,1);
+  F(9,.24,.46,.48,.07);F(6,.72,0,.1,1);F(7,.82,0,.15,1);F(10,.97,0,.03,1)}
+ if(k==='L'){F(10,0,0,.03,.62);F(1,.03,0,.15,.62);F(2,.18,0,.08,.62);F(3,.26,0,.74,.58,'h');Rp(4,3,.26,.4,.74,.18);F(9,.26,.58,.74,.06);
+  F(6,.3,.64,.7,.13);F(11,0,.62,.16,.38);F(13,.16,.62,.14,.38);F(7,.3,.77,.7,.18);F(10,.3,.95,.7,.05)}
+ const cen=t=>{let sx=0,sy=0,n=0;S.g.forEach((v,i)=>{if(v===t){sx+=i%cols;sy+=(i/cols)|0;n++}});return n?snapC({x:(sx/n+.5)*cs,y:(sy/n+.5)*cs}):null};
+ [[1,2],[2,3],[3,4],[4,6],[6,7]].forEach(([a,b])=>{const p=cen(a),q=cen(b);if(p&&q)S.flows.push({x1:p.x,y1:p.y,x2:q.x,y2:q.y})});
+ draw();store()}
+
+/* ---------- Files ---------- */
+function dl(name,blob){const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),2000)}
+const fname=ext=>((S.name||'layout').replace(/[^\w\- ]+/g,'').trim().replace(/\s+/g,'-')||'layout')+ext;
+function saveFile(){dl(fname('.json'),new Blob([JSON.stringify(S)],{type:'application/json'}))}
+$('fi').addEventListener('change',e=>{const f=e.target.files[0];if(!f)return;const r=new FileReader();
+ r.onload=()=>{try{const o=JSON.parse(r.result);if(!o.cols||!o.rows||!Array.isArray(o.g)||o.g.length!==o.cols*o.rows)throw 0;
+  push();S=Object.assign({names:{},colors:{},flows:[],u:'ft'},o);sync();buildZones();draw();store()}catch(_){tell('Cannot open file','That file is not a Lean Layout Studio layout (.json).')}};r.readAsText(f);e.target.value=''});
+function exportPNG(){const z0=zoom;zoom=Math.max(1,1800/Math.max(1,S.cols*cp)*zoom);draw(true);
+ const d=window.devicePixelRatio||1,u=[...new Set(S.g)].filter(t=>t&&t!==14),hh=64*d,lh=24*d,per=Math.max(1,Math.floor(cv.width/(230*d))),lg=Math.ceil(u.length/per)*lh+16*d,c=document.createElement('canvas');
+ c.width=cv.width;c.height=cv.height+hh+lg;const x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,c.width,c.height);x.textBaseline='top';
+ x.fillStyle='#0F172A';x.font=`700 ${22*d}px system-ui`;x.fillText(S.name||'Layout',M*d,14*d);
+ x.fillStyle='#64748B';x.font=`${13*d}px system-ui`;x.fillText(`${fmt(S.L)} × ${fmt(S.W)} · ${Math.round(S.L*S.W).toLocaleString()} ${AU()} · grid ${S.cs} ${S.u} · ${new Date().toLocaleDateString()}`,M*d,42*d);
+ x.drawImage(cv,0,hh);
+ u.forEach((t,i)=>{const X=M*d+(i%per)*230*d,Y=hh+cv.height+8*d+Math.floor(i/per)*lh;x.fillStyle=zc(t);x.fillRect(X,Y,14*d,14*d);x.fillStyle='#0F172A';x.font=`${12*d}px system-ui`;x.fillText(zn(t),X+20*d,Y+1*d)});
+ c.toBlob(b=>{dl(fname('.png'),b);zoom=z0;draw()})}
+function newLayout(ok){if(!ok&&S.g.some(v=>v)){ask('Start a new layout?','Your current layout will be cleared. You can still undo it.','Start new',()=>newLayout(1));return}push();
+ const o=S;S=blank(o.L,o.W,o.cs,'New layout');sync();buildZones();draw();store()}
+window.addEventListener('beforeprint',()=>{pend=null;meas=[];hover=null;draw(true);$('ps').innerHTML=`<h2 style="margin:0">${esc(S.name)}</h2><p>${fmt(S.L)} × ${fmt(S.W)} · grid ${S.cs} ${S.u} · ${new Date().toLocaleDateString()}</p><p>`+[...new Set(S.g)].filter(t=>t&&t!==14).map(t=>`<span style="display:inline-block;margin-right:12px"><i style="display:inline-block;width:12px;height:12px;background:${zc(t)};margin-right:4px"></i>${esc(zn(t))}</span>`).join('')+'</p>'});
+window.addEventListener('afterprint',()=>{$('ps').innerHTML='';draw()});
+
+/* ---------- Keys, zoom ---------- */
+function zoomBy(f){zoom=Math.max(0.3,Math.min(8,zoom*f));draw()}
+$('stage').addEventListener('wheel',e=>{if(e.ctrlKey){e.preventDefault();zoomBy(e.deltaY<0?1.1:1/1.1)}},{passive:false});
+document.addEventListener('keydown',e=>{if(document.querySelector('.ov'))return;const tg=e.target.tagName;if(tg==='INPUT'||tg==='SELECT'||tg==='TEXTAREA')return;const k=e.key.toLowerCase();
+ if((e.ctrlKey||e.metaKey)&&k==='z'){e.preventDefault();e.shiftKey?redo():undo();return}
+ if((e.ctrlKey||e.metaKey)&&k==='y'){e.preventDefault();redo();return}
+ if((e.ctrlKey||e.metaKey)&&k==='s'){e.preventDefault();saveFile();return}
+ if(e.key==='Escape'){pend=null;meas=[];draw();return}
+ if(/^[1-9]$/.test(e.key)){cur=+e.key;if(tool!=='rect'&&tool!=='fill')setTool('paint');buildZones();return}
+ const m={b:'paint',r:'rect',f:'fill',e:'erase',a:'flow',m:'measure',h:'hand'}[k];if(m)setTool(m)});
+window.addEventListener('resize',()=>draw());
+
+
+/* ---------- Dialogs, help, units, checks ---------- */
+const HINT={paint:'Drag on the floor to paint the selected zone. Right-click or use the Eraser to clear.',rect:'Drag a box to fill a rectangle with the selected zone.',fill:'Tap an area to fill all connected squares.',erase:'Drag over squares to clear them.',flow:'Tap a start point, then an end point, to draw a material flow arrow.',measure:'Tap two points to see straight and walking distance.',hand:'Drag to move around. Pinch with two fingers to zoom.'};
+const GRID={ft:[1,2,2.5,5,10],m:[0.5,1,1.5,2,5]};
+function fillCs(){const o=[...(GRID[S.u]||GRID.ft)];if(!o.includes(S.cs))o.push(S.cs);o.sort((a,b)=>a-b);$('cs').innerHTML=o.map(v=>`<option value="${v}">${v} ${S.u}</option>`).join('')}
+$('u').addEventListener('change',e=>{const u=e.target.value;if(u===S.u)return;push();const k=u==='m'?0.3048:1/0.3048,r=v=>Math.round(v*k*100)/100;
+ S.L=r(S.L);S.W=r(S.W);S.cs=r(S.cs);S.flows.forEach(f=>{f.x1*=k;f.y1*=k;f.x2*=k;f.y2*=k});S.u=u;pend=null;meas=[];sync();draw();store()});
+const closeP=()=>{if(innerWidth<=900)document.querySelectorAll('aside').forEach(a=>a.classList.remove('open'))};
+function panel(p){document.querySelectorAll('aside').forEach(a=>a.classList.toggle('open',!!p&&a.classList.contains(p)&&!a.classList.contains('open')));setTimeout(draw,30)}
+function modal(t,body,btns){const o=document.createElement('div');o.className='ov';o.innerHTML=`<div class="md" tabindex="-1" role="dialog"><h4>${t}</h4><div>${body}</div><div class="mb"></div></div>`;
+ const mb=o.querySelector('.mb'),md=o.querySelector('.md');btns.forEach(([l,c,fn])=>{const b=document.createElement('button');b.textContent=l;b.className=c||'';b.onclick=()=>{const i=o.querySelector('input');o.remove();if(fn)fn(i?i.value:undefined)};mb.appendChild(b)});
+ o.onkeydown=e=>{if(e.key==='Escape')o.remove();if(e.key==='Enter'&&e.target.tagName==='INPUT')mb.lastChild.click()};o.onclick=e=>{if(e.target===o)o.remove()};
+ document.body.appendChild(o);const i=o.querySelector('input');if(i){i.focus();i.select()}else md.focus()}
+const ask=(t,msg,ok,fn)=>modal(t,`<p>${msg}</p>`,[['Cancel'],[ok,'pri',fn]]);
+const tell=(t,msg)=>modal(t,`<p>${msg}</p>`,[['OK','pri']]);
+function help(first){modal(first?'Welcome to Lean Layout Studio':'How to use',`<ol class="hl"><li><b>Set the building size</b> in the Tools panel (feet or metres).</li><li><b>Start from a template</b> (U, I or L flow), or paint your own floor.</li><li><b>Pick a zone</b>, then use Brush, Rectangle or Fill.</li><li><b>Draw flow arrows</b> to see walking distance and crossing paths.</li><li><b>Read the Lean check</b> in the Stats panel, then Save image or Save file.</li></ol><p class="tip">Keys: B R F E A M H pick tools, 1–9 pick zones, Ctrl+Z undo. Work autosaves in this browser only. Use Save file to send a layout to a teammate, and Open to load theirs.</p>`,[['Got it','pri']])}
+function checks(cnt,A){const cs2=S.cs*S.cs,{g,cols}=S;if(cnt.slice(1).every(v=>!v))return'<p class="tip">Paint some zones to see layout checks.</p>';
+ const o=[],add=(ok,t,tip)=>o.push(`<div class="${ok?'ok':'warn'}"><b>${ok?'✓ ':'! '}${t}</b>${ok?'':'<br>'+tip}</div>`),
+ cen=t=>{let x=0,y=0,n=0;g.forEach((v,i)=>{if(v===t){x+=i%cols;y+=(i/cols)|0;n++}});return n?[(x/n+.5)*S.cs,(y/n+.5)*S.cs]:null},ai=cnt[9]*cs2/A,fp=cen(4),pk=cen(6);
+ add(cnt[10]>0,'Dock door placed','Mark where trucks load and unload with Dock door.');
+ add(cnt[1]>0&&cnt[7]>0,'Receiving and Shipping present','Add both so material has a start and an end.');
+ add(ai>=.08&&ai<=.35,`Aisles use ${Math.round(ai*100)}% of the floor`,ai<.08?'Under 8% is tight for forklifts and pickers. Paint more aisle.':'Over 35% wastes floor. Tighten the aisles.');
+ if(fp&&pk){const d=Math.abs(fp[0]-pk[0])+Math.abs(fp[1]-pk[1]);add(d<=.4*(S.L+S.W),'Fast pick is close to Packing',`They are ${fmt(d)} apart. Move A items nearer to Packing.`)}
+ add(S.flows.length>0,'Material flow drawn','Use the Flow arrow tool to map how material moves.');return o.join('')}
+
+/* ---------- Start ---------- */
+(function init(){let s=null;try{s=JSON.parse(localStorage.getItem('leanLayoutV2'))}catch(_){}
+ if(s&&s.cols&&Array.isArray(s.g)&&s.g.length===s.cols*s.rows)S=Object.assign({names:{},colors:{},flows:[],u:'ft'},s);
+ else{S=blank(200,120,5);}
+ sync();setTool('paint');buildZones();draw();
+ if(!s){S.g.fill(1);S.g.fill(0);template('U');hist=[];help(1)}})();
+</script>
+</body>
+</html>
